@@ -16,7 +16,8 @@ This rule disallows using the `force` option on:[`.click()`](https://on.cypress.
 [`.dblclick()`](https://on.cypress.io/dblclick), [`.type()`](https://on.cypress.io/type),
 [`.rightclick()`](https://on.cypress.io/rightclick), [`.select()`](https://on.cypress.io/select),
 [`.focus()`](https://on.cypress.io/focus), [`.check()`](https://on.cypress.io/check),
-and [`.trigger()`](https://on.cypress.io/trigger).
+[`.uncheck()`](https://on.cypress.io/uncheck), [`.clear()`](https://on.cypress.io/clear),
+[`.selectFile()`](https://on.cypress.io/selectfile), and [`.trigger()`](https://on.cypress.io/trigger).
 
 Examples of **incorrect** code for this rule:
 
@@ -28,6 +29,9 @@ cy.get('div').find('.foo').find('.bar').trigger('change', { force: true })
 cy.get('input').trigger('click', { force: true })
 cy.get('input').rightclick({ force: true })
 cy.get('input').check({ force: true })
+cy.get('input').uncheck({ force: true })
+cy.get('input').clear({ force: true })
+cy.get('input').selectFile('file.json', { force: true })
 cy.get('input').select({ force: true })
 cy.get('input').focus({ force: true })
 ```
@@ -37,6 +41,7 @@ Examples of **correct** code for this rule:
 ```js
 cy.get('button').click()
 cy.get('button').click({ multiple: true })
+cy.get('button').click({ force: false })
 cy.get('button').dblclick()
 cy.get('input').type('somth')
 cy.get('input').trigger('click', { anyoption: true })
