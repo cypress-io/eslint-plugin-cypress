@@ -21,6 +21,10 @@ ruleTester.run('no-force', rule, {
     { code: 'cy.get(\'input\').select()' },
     { code: 'cy.get(\'input\').focus()' },
     { code: 'cy.document().trigger("keydown", { ...event })' },
+    { code: 'cy.get(\'button\').click({force: false})' },
+    { code: 'cy.get(\'button\').click().then(() => cleanup({force: true}))' },
+    { code: 'cy.get(\'button\').click().customCommand({force: true})' },
+    { code: 'cy.task(\'reset\', {force: true}).get(\'button\').click()' },
   ],
 
   invalid: [
@@ -35,5 +39,10 @@ ruleTester.run('no-force', rule, {
     { code: 'cy.get(\'input\').check({force: true})', errors },
     { code: 'cy.get(\'input\').select({force: true})', errors },
     { code: 'cy.get(\'input\').focus({force: true})', errors },
+    { code: 'cy.get(\'input\').clear({force: true})', errors },
+    { code: 'cy.get(\'input\').uncheck({force: true})', errors },
+    { code: 'cy.get(\'input\').selectFile(\'file.json\', {force: true})', errors },
+    { code: 'cy.get(\'input\').type(\'somth\', {force: shouldForce})', errors },
+    { code: 'cy.get(\'form\').within(() => { cy.get(\'input\').focus() }).click({force: true})', errors },
   ],
 })
