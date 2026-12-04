@@ -21,6 +21,7 @@ ruleTester.run('no-force', rule, {
     { code: 'cy.get(\'input\').select()' },
     { code: 'cy.get(\'input\').focus()' },
     { code: 'cy.document().trigger("keydown", { ...event })' },
+    { code: 'cy.get(\'button\').click({"multiple": true})' },
   ],
 
   invalid: [
@@ -35,5 +36,9 @@ ruleTester.run('no-force', rule, {
     { code: 'cy.get(\'input\').check({force: true})', errors },
     { code: 'cy.get(\'input\').select({force: true})', errors },
     { code: 'cy.get(\'input\').focus({force: true})', errors },
+    { code: 'cy.get(\'button\').click({"force": true})', errors },
+    { code: 'cy.get(\'button\').click({\'force\': true})', errors },
+    { code: 'cy.get(\'input\').type(\'somth\', {"force": true})', errors },
+    { code: 'cy.get(\'input\').trigger(\'change\', {"force": true})', errors },
   ],
 })
