@@ -25,6 +25,8 @@ ruleTester.run('no-assigning-return-values', rule, {
     { code: 'const foo = cond ? bar() : baz();' },
     { code: 'const stub = cond ? cy.stub() : cy.stub();' },
     { code: 'const spy = cond ? cy.spy() : bar();' },
+    { code: 'const scope = {}; scope.value = true;' },
+    { code: 'const scope = {}; scope.spy = cy.spy();' },
   ],
 
   invalid: [
@@ -41,5 +43,9 @@ ruleTester.run('no-assigning-return-values', rule, {
     { code: 'const a = cond ? cy.get("foo") : bar()', errors },
     { code: 'const a = bar() ? cy.contains("foo") : cy.window()', errors },
     { code: 'const a = cond ? (other ? cy.get("foo") : bar()) : baz()', errors },
+
+    { code: 'const scope = {}; scope.baddie = cy.get("it")', errors },
+    { code: 'const scope = {}; scope["baddie"] = cy.contains("it")', errors },
+    { code: 'const state = {}; state.value = cond ? cy.get("foo") : cy.get("bar")', errors },
   ],
 })
