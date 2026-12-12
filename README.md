@@ -68,6 +68,7 @@ These rules enforce some of the [best practices recommended for using Cypress](h
 | [no-pause](docs/rules/no-pause.md)                                       | disallow using `cy.pause()` calls                               |    |    |    |
 | [no-unnecessary-assertions](docs/rules/no-unnecessary-assertions.md)     | disallow unnecessary assertions on Cypress chainable objects    |    | 🔧 |    |
 | [no-unnecessary-waiting](docs/rules/no-unnecessary-waiting.md)           | disallow waiting for arbitrary time periods                     | ✅  |    |    |
+| [no-window-cypress](docs/rules/no-window-cypress.md)                     | disallow depending on `window.Cypress` in tests                 |    |    |    |
 | [no-xpath](docs/rules/no-xpath.md)                                       | disallow using `cy.xpath()` calls                               |    |    | ❌  |
 | [require-data-selectors](docs/rules/require-data-selectors.md)           | require `data-*` attribute selectors                            |    |    |    |
 | [unsafe-to-chain-command](docs/rules/unsafe-to-chain-command.md)         | disallow actions within chains                                  | ✅  |    |    |
