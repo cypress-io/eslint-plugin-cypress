@@ -40,6 +40,11 @@
     {
       "matchPackageNames": ["typescript"],
       "allowedVersions": "<7"
+    },
+    {
+      "description": "Runtime dependency updates are committed as fix(deps), which publishes a release",
+      "matchDepTypes": ["dependencies"],
+      "automerge": false
     }
   ]
 }
