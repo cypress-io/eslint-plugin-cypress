@@ -1,0 +1,170 @@
+'use strict'
+
+const rule = require('../../../lib/rules/prefer-cypress-actions')
+const RuleTester = require('eslint').RuleTester
+
+const ruleTester = new RuleTester()
+
+/**
+ * @param {string} action
+ * @param {string} event
+ * @param {string} output
+ */
+const actionError = (action, event, output) => ({
+  messageId: 'preferAction',
+  data: { action, event },
+  suggestions: [{ messageId: 'suggestAction', data: { action }, output }],
+})
+
+/**
+ * @param {string} key
+ * @param {string} event
+ * @param {string} subject
+ * @param {string} [output] omit when no suggestion is offered
+ */
+const pressError = (key, event, subject, output) => ({
+  messageId: 'preferPress',
+  data: { key: `Cypress.Keyboard.Keys.${key}`, event, subject },
+  suggestions: output === undefined
+    ? []
+    : [{ messageId: 'suggestPress', data: { key: `Cypress.Keyboard.Keys.${key}` }, output }],
+})
+
+ruleTester.run('prefer-cypress-actions', rule, {
+  valid: [
+    // Event properties: the trigger builds an event an action can't.
+    { code: 'cy.get(\'button\').trigger(\'click\', { eventConstructor: \'MouseEvent\', clientX: 10 })' },
+    { code: 'cy.get(\'button\').trigger(\'click\', { eventConstructor: \'MouseEvent\' })' },
+    { code: 'cy.get(\'button\').trigger(\'click\', { clientX: 10 })' },
+    { code: 'cy.get(\'button\').trigger(\'click\', { bubbles: false })' },
+    { code: 'cy.get(\'button\').trigger(\'click\', \'topLeft\', { shiftKey: true })' },
+    // Options that can't be inspected.
+    { code: 'cy.get(\'button\').trigger(\'click\', options)' },
+    { code: 'cy.get(\'button\').trigger(\'click\', { ...options })' },
+    { code: 'cy.get(\'button\').trigger(\'click\', { [name]: true })' },
+    { code: 'cy.get(\'button\').trigger(\'click\', x, y, options)' },
+    { code: 'cy.get(\'button\').trigger(\'click\', \'topLeft\', options)' },
+    // Event name that isn't a static string.
+    { code: 'cy.get(\'button\').trigger(eventName)' },
+    { code: 'cy.get(\'button\').trigger(`${eventName}`)' },
+    // Not a Cypress chain, or not .trigger().
+    { code: '$(\'button\').trigger(\'click\')' },
+    { code: 'el.trigger(\'click\')' },
+    { code: 'cy.get(\'button\')[\'trigger\'](\'click\')' },
+    { code: 'cy.get(\'button\').click()' },
+    // Key events cy.press() can't send.
+    { code: 'cy.document().trigger(\'keydown\', { key: \'k\', ctrlKey: true })' },
+    { code: 'cy.document().trigger(\'keydown\', { key: \'Escape\', shiftKey: true })' },
+    { code: 'cy.document().trigger(\'keydown\', { key: \'Escape\', altKey: true })' },
+    { code: 'cy.document().trigger(\'keydown\', { key: \'Escape\', metaKey: true })' },
+    { code: 'cy.document().trigger(\'keydown\', { key: \'k\' })' },
+    { code: 'cy.document().trigger(\'keydown\', { key: \'F1\' })' },
+    { code: 'cy.document().trigger(\'keydown\', { key: \'Space\' })' },
+    { code: 'cy.document().trigger(\'keydown\', { key })' },
+    { code: 'cy.document().trigger(\'keydown\', { key: \'Escape\', code: \'Escape\' })' },
+    { code: 'cy.document().trigger(\'keydown\', { key: \'Escape\', eventConstructor: \'KeyboardEvent\' })' },
+    { code: 'cy.document().trigger(\'keydown\', { keyCode: 27 })' },
+    { code: 'cy.document().trigger(\'keydown\')' },
+    { code: 'cy.document().trigger(\'keydown\', options)' },
+    { code: 'cy.document().trigger(\'keydown\', \'center\', { key: \'Escape\' })' },
+    // Key events on an element subject, not the document or window.
+    { code: 'cy.get(\'input\').trigger(\'keydown\', { key: \'Escape\' })' },
+    { code: 'cy.document().find(\'input\').trigger(\'keydown\', { key: \'Escape\' })' },
+    { code: 'cy.wrap(document).trigger(\'keydown\', { key: \'Escape\' })' },
+    // No matching action.
+    { code: 'cy.get(\'.thumb\').trigger(\'mousedown\', { button: 0 })' },
+    { code: 'cy.get(\'.thumb\').trigger(\'mousedown\')' },
+    { code: 'cy.get(\'input\').trigger(\'change\')' },
+    { code: 'cy.get(\'input\').trigger(\'input\')' },
+  ],
+
+  invalid: [
+    {
+      code: 'cy.get(\'button\').trigger(\'click\')',
+      errors: [actionError('click', 'click', 'cy.get(\'button\').click()')],
+    },
+    {
+      code: 'cy.get(\'button\').trigger(`click`)',
+      errors: [actionError('click', 'click', 'cy.get(\'button\').click()')],
+    },
+    {
+      code: 'cy.get(\'button\').trigger(\'click\', { force: true })',
+      errors: [actionError('click', 'click', 'cy.get(\'button\').click({ force: true })')],
+    },
+    {
+      code: 'cy.get(\'button\').trigger(\'click\', { animationDistanceThreshold: 5, force: true, log: false, scrollBehavior: \'center\', timeout: 1000, waitForAnimations: false })',
+      errors: [actionError('click', 'click', 'cy.get(\'button\').click({ animationDistanceThreshold: 5, force: true, log: false, scrollBehavior: \'center\', timeout: 1000, waitForAnimations: false })')],
+    },
+    {
+      code: 'cy.get(\'button\').trigger(\'click\', { \'force\': true })',
+      errors: [actionError('click', 'click', 'cy.get(\'button\').click({ \'force\': true })')],
+    },
+    {
+      code: 'cy.get(\'button\').trigger(\'click\', {})',
+      errors: [actionError('click', 'click', 'cy.get(\'button\').click({})')],
+    },
+    {
+      code: 'cy.get(\'button\').trigger(\'click\', \'topLeft\')',
+      errors: [actionError('click', 'click', 'cy.get(\'button\').click(\'topLeft\')')],
+    },
+    {
+      code: 'cy.get(\'button\').trigger(\'click\', \'topLeft\', { force: true })',
+      errors: [actionError('click', 'click', 'cy.get(\'button\').click(\'topLeft\', { force: true })')],
+    },
+    {
+      code: 'cy.get(\'button\').trigger(\'click\', 15, -40, { timeout: 500 })',
+      errors: [actionError('click', 'click', 'cy.get(\'button\').click(15, -40, { timeout: 500 })')],
+    },
+    {
+      code: 'cy.get(\'li\').trigger(\'dblclick\')',
+      errors: [actionError('dblclick', 'dblclick', 'cy.get(\'li\').dblclick()')],
+    },
+    {
+      code: 'cy.get(\'li\').trigger(\'contextmenu\')',
+      errors: [actionError('rightclick', 'contextmenu', 'cy.get(\'li\').rightclick()')],
+    },
+    {
+      code: 'cy.get(\'li\').trigger(\'contextmenu\', \'bottom\', { log: false })',
+      errors: [actionError('rightclick', 'contextmenu', 'cy.get(\'li\').rightclick(\'bottom\', { log: false })')],
+    },
+    {
+      // The chain before the trigger, and after it, is kept.
+      code: 'cy.get(\'ul\').find(\'li\').first().trigger(\'click\').should(\'have.class\', \'active\')',
+      errors: [actionError('click', 'click', 'cy.get(\'ul\').find(\'li\').first().click().should(\'have.class\', \'active\')')],
+    },
+    {
+      code: 'cy.document().trigger(\'keydown\', { key: \'Escape\' })',
+      errors: [pressError('ESC', 'keydown', 'document', 'cy.press(Cypress.Keyboard.Keys.ESC)')],
+    },
+    {
+      code: 'cy.document().trigger(\'keyup\', { key: \'Tab\' })',
+      errors: [pressError('TAB', 'keyup', 'document', 'cy.press(Cypress.Keyboard.Keys.TAB)')],
+    },
+    {
+      code: 'cy.window().trigger(\'keypress\', { key: \'Enter\' })',
+      errors: [pressError('ENTER', 'keypress', 'window', 'cy.press(Cypress.Keyboard.Keys.ENTER)')],
+    },
+    {
+      code: 'cy.document().trigger(\'keydown\', { key: \' \' })',
+      errors: [pressError('SPACE', 'keydown', 'document', 'cy.press(Cypress.Keyboard.Keys.SPACE)')],
+    },
+    {
+      code: 'cy.document().trigger(\'keydown\', { \'key\': `ArrowDown` })',
+      errors: [pressError('DOWN', 'keydown', 'document', 'cy.press(Cypress.Keyboard.Keys.DOWN)')],
+    },
+    {
+      // cy.press() keeps log and timeout; the actionability options don't apply to it.
+      code: 'cy.document().trigger(\'keydown\', { key: \'Escape\', log: false, timeout: 500, force: true })',
+      errors: [pressError('ESC', 'keydown', 'document', 'cy.press(Cypress.Keyboard.Keys.ESC, { log: false, timeout: 500 })')],
+    },
+    {
+      // Not the end of its chain: reported, without a suggestion.
+      code: 'cy.document().trigger(\'keydown\', { key: \'Escape\' }).should(\'exist\')',
+      errors: [pressError('ESC', 'keydown', 'document')],
+    },
+    {
+      code: 'const result = cy.document().trigger(\'keydown\', { key: \'Escape\' })',
+      errors: [pressError('ESC', 'keydown', 'document')],
+    },
+  ],
+})
