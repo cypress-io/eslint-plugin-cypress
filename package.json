@@ -41,7 +41,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@stylistic/eslint-plugin": "^6.0.1",
+    "@stylistic/eslint-plugin": "^6.1.0",
     "@typescript-eslint/rule-tester": "^8.74.0",
     "cypress": "^16.5.1",
     "eslint": "^10.16.0",
