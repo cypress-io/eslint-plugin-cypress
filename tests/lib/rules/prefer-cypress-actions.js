@@ -86,6 +86,9 @@ ruleTester.run('prefer-cypress-actions', rule, {
     { code: 'cy.get(\'iframe\').its(\'0.contentDocument\').trigger(\'click\')' },
     { code: 'cy.get(\'a\').then(($a) => $a[0].ownerDocument).trigger(\'click\')' },
     { code: 'cy.document().should(\'exist\').trigger(\'click\')' },
+    { code: 'cy.get(\'@win\').trigger(\'click\')' },
+    { code: 'cy.get(`@doc`).should(\'exist\').trigger(\'dblclick\')' },
+    { code: 'cy.get(\'my-widget\').shadow().trigger(\'click\')' },
     { code: 'cy.window().its(\'document\').trigger(\'click\')' },
     { code: 'cy.document().invoke(\'querySelector\', \'body\').trigger(\'click\')' },
     { code: 'cy.window().then((win) => win.document).trigger(\'click\')' },
@@ -167,6 +170,27 @@ ruleTester.run('prefer-cypress-actions', rule, {
     {
       code: 'cy.get(\'a\').trigger(\n  \'click\', // the link\n  \'center\',\n)',
       errors: [actionError('click', 'click', 'cy.get(\'a\').click(\n  // the link\n  \'center\',\n)')],
+    },
+    {
+      code: 'cy.get(\'a\').trigger((\'click\'))',
+      errors: [actionError('click', 'click', 'cy.get(\'a\').click()')],
+    },
+    {
+      code: 'cy.get(\'a\').trigger(((\'click\')), { force: true })',
+      errors: [actionError('click', 'click', 'cy.get(\'a\').click({ force: true })')],
+    },
+    {
+      code: 'cy.get(\'a\')?.trigger?.((\'click\'), \'center\')',
+      errors: [actionError('click', 'click', 'cy.get(\'a\')?.click?.(\'center\')')],
+    },
+    {
+      // A selector that isn't an alias.
+      code: 'cy.get(selector).trigger(\'click\')',
+      errors: [actionError('click', 'click', 'cy.get(selector).click()')],
+    },
+    {
+      code: 'cy.get(\'my-widget\').shadow().find(\'button\').trigger(\'click\')',
+      errors: [actionError('click', 'click', 'cy.get(\'my-widget\').shadow().find(\'button\').click()')],
     },
     {
       code: 'cy.get(\'a\').trigger(\'click\',)',

@@ -22,8 +22,8 @@ The options object may only hold command options that the actions also accept: `
 | `.trigger('contextmenu')`                                              | `.rightclick()`                       |
 | `cy.document()` or `cy.window()` `.trigger('keydown', { key: 'Tab' })` | `cy.press(Cypress.Keyboard.Keys.TAB)` |
 
-`.click()`, `.dblclick()` and `.rightclick()` need a DOM element subject, so the click events are only reported when the subject is clearly an element: it comes from an element query such as `cy.get()`, `cy.contains()`, `.find()` or `.first()` (with any `.should()`, `.and()` or `.as()` in between), or from `cy.wrap()` of a jQuery-style `$name` variable.
-Other subjects, such as `cy.document()`, `cy.window()`, `cy.wrap(win)` or a value from `.its()` or `.then()`, may not be elements, so the rule leaves them alone.
+`.click()`, `.dblclick()` and `.rightclick()` need a DOM element subject, so the click events are only reported when the subject is clearly an element: it comes from an element query such as `cy.get()` (but not `cy.get('@alias')`), `cy.contains()`, `.find()` or `.first()` (with any `.should()`, `.and()` or `.as()` in between), or from `cy.wrap()` of a jQuery-style `$name` variable.
+Other subjects, such as `cy.document()`, `cy.window()`, `cy.wrap(win)`, an alias, a shadow root from `.shadow()`, or a value from `.its()` or `.then()`, may not be elements, so the rule leaves them alone.
 A position string, or `x` and `y` numbers, and the options object carry over to the suggested action.
 
 For `keydown`, `keyup` and `keypress` on `cy.document()` or `cy.window()`, the only event property allowed is `key`, set to a key that [`cy.press()`](https://on.cypress.io/press) supports: a `Cypress.Keyboard.Keys` value such as `'Escape'`, `'Tab'`, `'Enter'`, an arrow key, or `' '` for the space bar.
