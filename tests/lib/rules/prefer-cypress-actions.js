@@ -71,7 +71,7 @@ ruleTester.run('prefer-cypress-actions', rule, {
     { code: 'cy.get(\'input\').trigger(\'keydown\', { key: \'Escape\' })' },
     { code: 'cy.document().find(\'input\').trigger(\'keydown\', { key: \'Escape\' })' },
     { code: 'cy.wrap(document).trigger(\'keydown\', { key: \'Escape\' })' },
-    // Clicks on the document or window: the actions need an element subject.
+    // Click events on subjects that may not be elements.
     { code: 'cy.document().trigger(\'click\')' },
     { code: 'cy.window().trigger(\'dblclick\')' },
     { code: 'cy.document().trigger(\'contextmenu\', { force: true })' },
@@ -79,8 +79,6 @@ ruleTester.run('prefer-cypress-actions', rule, {
     { code: 'cy.wrap(window).trigger(\'dblclick\')' },
     { code: 'cy.wrap(el.ownerDocument).trigger(\'click\')' },
     { code: 'cy.wrap(doc.defaultView).trigger(\'contextmenu\')' },
-    // Subjects that may not be elements: the rule only reports element queries
-    // and cy.wrap($el).
     { code: 'cy.window().then((win) => cy.wrap(win).trigger(\'click\'))' },
     { code: 'cy.wrap(doc).trigger(\'click\')' },
     { code: 'cy.wrap(el).trigger(\'click\')' },
@@ -145,7 +143,7 @@ ruleTester.run('prefer-cypress-actions', rule, {
       errors: [actionError('click', 'click', 'cy.get(\'button\').click(15, -40, { timeout: 500 })')],
     },
     {
-      // cy.wrap() of an element, and a query off the document, are element subjects.
+      // Element subjects.
       code: 'cy.wrap($el).trigger(\'click\')',
       errors: [actionError('click', 'click', 'cy.wrap($el).click()')],
     },
@@ -220,7 +218,7 @@ ruleTester.run('prefer-cypress-actions', rule, {
       errors: [pressError('DOWN', 'keydown', 'document', 'cy.press(Cypress.Keyboard.Keys.DOWN)')],
     },
     {
-      // cy.press() keeps log and timeout; the actionability options don't apply to it.
+      // Only log and timeout carry over to cy.press().
       code: 'cy.document().trigger(\'keydown\', { key: \'Escape\', log: false, timeout: 500, force: true })',
       errors: [pressError('ESC', 'keydown', 'document', 'cy.press(Cypress.Keyboard.Keys.ESC, { log: false, timeout: 500 })')],
     },
