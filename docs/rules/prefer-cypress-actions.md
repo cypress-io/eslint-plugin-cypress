@@ -22,12 +22,16 @@ The options object may only hold command options that the actions also accept: `
 | `.trigger('contextmenu')`                                              | `.rightclick()`                       |
 | `cy.document()` or `cy.window()` `.trigger('keydown', { key: 'Tab' })` | `cy.press(Cypress.Keyboard.Keys.TAB)` |
 
-The click events are reported on element subjects only, since `.click()`, `.dblclick()` and `.rightclick()` can't be chained off `cy.document()` or `cy.window()`.
+`.click()`, `.dblclick()` and `.rightclick()` need a DOM element subject, so the click events aren't reported on `cy.document()`, `cy.window()`, `cy.wrap(document)` or `cy.wrap(window)`, or on a value read from them with `.its()`, `.invoke()` or `.then()`.
 A position string, or `x` and `y` numbers, and the options object carry over to the suggested action.
 
 For `keydown`, `keyup` and `keypress` on `cy.document()` or `cy.window()`, the only event property allowed is `key`, set to a key that [`cy.press()`](https://on.cypress.io/press) supports: a `Cypress.Keyboard.Keys` value such as `'Escape'`, `'Tab'`, `'Enter'`, an arrow key, or `' '` for the space bar.
 Browsers fire `keypress` only for keys that type a character, so `keypress` is reported for `'Enter'` and `' '` only.
-The `cy.press()` suggestion keeps the `log` and `timeout` options and is only offered when the trigger ends its chain.
+The `cy.press()` suggestion keeps the `log` and `timeout` options. It's only offered when the trigger ends its chain and the chain has no comments, since the suggestion replaces the whole chain.
+
+`cy.press()` needs Cypress 15.1.0 or later for these keys, and 15.3.0 or later for `Escape`.
+Cypress 14.3.0 to 15.0.x supports `Tab` only.
+On an older version, turn this rule off or don't apply the `cy.press()` suggestions.
 
 This rule offers suggestions rather than an automatic fix, so a person should check that the test still does what it means to.
 An action adds actionability checks and fires more events than `.trigger()`.

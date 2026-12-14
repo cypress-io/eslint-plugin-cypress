@@ -75,6 +75,15 @@ ruleTester.run('prefer-cypress-actions', rule, {
     { code: 'cy.document().trigger(\'click\')' },
     { code: 'cy.window().trigger(\'dblclick\')' },
     { code: 'cy.document().trigger(\'contextmenu\', { force: true })' },
+    { code: 'cy.wrap(document).trigger(\'click\')' },
+    { code: 'cy.wrap(window).trigger(\'dblclick\')' },
+    { code: 'cy.wrap(el.ownerDocument).trigger(\'click\')' },
+    { code: 'cy.wrap(doc.defaultView).trigger(\'contextmenu\')' },
+    // Values read from the document or window: the rule can't tell whether
+    // they're elements, so it leaves them alone.
+    { code: 'cy.window().its(\'document\').trigger(\'click\')' },
+    { code: 'cy.document().invoke(\'querySelector\', \'body\').trigger(\'click\')' },
+    { code: 'cy.window().then((win) => win.document).trigger(\'click\')' },
     // Positional arguments the actions don't accept.
     { code: 'cy.get(\'a\').trigger(\'click\', \'topLeft\', 5)' },
     { code: 'cy.get(\'a\').trigger(\'click\', 10)' },
@@ -128,6 +137,32 @@ ruleTester.run('prefer-cypress-actions', rule, {
       errors: [actionError('click', 'click', 'cy.get(\'button\').click(15, -40, { timeout: 500 })')],
     },
     {
+      // cy.wrap() of an element, and a query off the document, are element subjects.
+      code: 'cy.wrap($el).trigger(\'click\')',
+      errors: [actionError('click', 'click', 'cy.wrap($el).click()')],
+    },
+    {
+      code: 'cy.document().find(\'button\').trigger(\'click\')',
+      errors: [actionError('click', 'click', 'cy.document().find(\'button\').click()')],
+    },
+    {
+      // Comments and formatting are kept.
+      code: 'cy.get(\'a\').trigger(\'click\', /* hidden overlay */ { force: true })',
+      errors: [actionError('click', 'click', 'cy.get(\'a\').click(/* hidden overlay */ { force: true })')],
+    },
+    {
+      code: 'cy.get(\'a\').trigger(\n  \'click\', // the link\n  \'center\',\n)',
+      errors: [actionError('click', 'click', 'cy.get(\'a\').click(\n  // the link\n  \'center\',\n)')],
+    },
+    {
+      code: 'cy.get(\'a\').trigger(\'click\',)',
+      errors: [actionError('click', 'click', 'cy.get(\'a\').click()')],
+    },
+    {
+      code: 'cy.get(\'a\')?.trigger(\'click\')',
+      errors: [actionError('click', 'click', 'cy.get(\'a\')?.click()')],
+    },
+    {
       code: 'cy.get(\'li\').trigger(\'dblclick\')',
       errors: [actionError('dblclick', 'dblclick', 'cy.get(\'li\').dblclick()')],
     },
@@ -176,6 +211,11 @@ ruleTester.run('prefer-cypress-actions', rule, {
     {
       // Not the end of its chain: reported, without a suggestion.
       code: 'cy.document().trigger(\'keydown\', { key: \'Escape\' }).should(\'exist\')',
+      errors: [pressError('ESC', 'keydown', 'document')],
+    },
+    {
+      // The suggestion would drop the comment.
+      code: 'cy.document() // close the modal\n  .trigger(\'keydown\', { key: \'Escape\' })',
       errors: [pressError('ESC', 'keydown', 'document')],
     },
     {
