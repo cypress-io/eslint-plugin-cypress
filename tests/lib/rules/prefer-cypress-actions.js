@@ -88,6 +88,9 @@ ruleTester.run('prefer-cypress-actions', rule, {
     { code: 'cy.document().should(\'exist\').trigger(\'click\')' },
     { code: 'cy.get(\'@win\').trigger(\'click\')' },
     { code: 'cy.get(`@doc`).should(\'exist\').trigger(\'dblclick\')' },
+    { code: 'cy.get(`@${name}`).trigger(\'click\')' },
+    { code: 'cy.get(\'@\' + name).trigger(\'click\')' },
+    { code: 'cy.get(\'@\' + name + \'.all\').trigger(\'contextmenu\')' },
     { code: 'cy.get(\'my-widget\').shadow().trigger(\'click\')' },
     { code: 'cy.window().its(\'document\').trigger(\'click\')' },
     { code: 'cy.document().invoke(\'querySelector\', \'body\').trigger(\'click\')' },
@@ -182,6 +185,14 @@ ruleTester.run('prefer-cypress-actions', rule, {
     {
       code: 'cy.get(\'a\')?.trigger?.((\'click\'), \'center\')',
       errors: [actionError('click', 'click', 'cy.get(\'a\')?.click?.(\'center\')')],
+    },
+    {
+      code: 'cy.get(`[data-cy=${name}]`).trigger(\'click\')',
+      errors: [actionError('click', 'click', 'cy.get(`[data-cy=${name}]`).click()')],
+    },
+    {
+      code: 'cy.get(\'#\' + id).trigger(\'click\')',
+      errors: [actionError('click', 'click', 'cy.get(\'#\' + id).click()')],
     },
     {
       // A selector that isn't an alias.
