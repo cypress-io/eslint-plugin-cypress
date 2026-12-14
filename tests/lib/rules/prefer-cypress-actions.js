@@ -79,8 +79,15 @@ ruleTester.run('prefer-cypress-actions', rule, {
     { code: 'cy.wrap(window).trigger(\'dblclick\')' },
     { code: 'cy.wrap(el.ownerDocument).trigger(\'click\')' },
     { code: 'cy.wrap(doc.defaultView).trigger(\'contextmenu\')' },
-    // Values read from the document or window: the rule can't tell whether
-    // they're elements, so it leaves them alone.
+    // Subjects that may not be elements: the rule only reports element queries
+    // and cy.wrap($el).
+    { code: 'cy.window().then((win) => cy.wrap(win).trigger(\'click\'))' },
+    { code: 'cy.wrap(doc).trigger(\'click\')' },
+    { code: 'cy.wrap(el).trigger(\'click\')' },
+    { code: 'cy.wrap(Cypress.$(document)).trigger(\'dblclick\')' },
+    { code: 'cy.get(\'iframe\').its(\'0.contentDocument\').trigger(\'click\')' },
+    { code: 'cy.get(\'a\').then(($a) => $a[0].ownerDocument).trigger(\'click\')' },
+    { code: 'cy.document().should(\'exist\').trigger(\'click\')' },
     { code: 'cy.window().its(\'document\').trigger(\'click\')' },
     { code: 'cy.document().invoke(\'querySelector\', \'body\').trigger(\'click\')' },
     { code: 'cy.window().then((win) => win.document).trigger(\'click\')' },
@@ -88,7 +95,8 @@ ruleTester.run('prefer-cypress-actions', rule, {
     { code: 'cy.get(\'a\').trigger(\'click\', \'topLeft\', 5)' },
     { code: 'cy.get(\'a\').trigger(\'click\', 10)' },
     { code: 'cy.get(\'a\').trigger(\'click\', \'top\', \'left\')' },
-    // keypress only fires for keys that produce a character.
+    // cy.press() only sends a keypress for the space bar.
+    { code: 'cy.window().trigger(\'keypress\', { key: \'Enter\' })' },
     { code: 'cy.document().trigger(\'keypress\', { key: \'Escape\' })' },
     { code: 'cy.window().trigger(\'keypress\', { key: \'Tab\' })' },
     { code: 'cy.document().trigger(\'keypress\', { key: \'ArrowUp\' })' },
@@ -142,6 +150,14 @@ ruleTester.run('prefer-cypress-actions', rule, {
       errors: [actionError('click', 'click', 'cy.wrap($el).click()')],
     },
     {
+      code: 'cy.contains(\'Save\').should(\'be.visible\').as(\'save\').trigger(\'click\')',
+      errors: [actionError('click', 'click', 'cy.contains(\'Save\').should(\'be.visible\').as(\'save\').click()')],
+    },
+    {
+      code: 'cy.focused().trigger(\'contextmenu\')',
+      errors: [actionError('rightclick', 'contextmenu', 'cy.focused().rightclick()')],
+    },
+    {
       code: 'cy.document().find(\'button\').trigger(\'click\')',
       errors: [actionError('click', 'click', 'cy.document().find(\'button\').click()')],
     },
@@ -188,8 +204,8 @@ ruleTester.run('prefer-cypress-actions', rule, {
       errors: [pressError('TAB', 'keyup', 'document', 'cy.press(Cypress.Keyboard.Keys.TAB)')],
     },
     {
-      code: 'cy.window().trigger(\'keypress\', { key: \'Enter\' })',
-      errors: [pressError('ENTER', 'keypress', 'window', 'cy.press(Cypress.Keyboard.Keys.ENTER)')],
+      code: 'cy.window().trigger(\'keydown\', { key: \'Enter\' })',
+      errors: [pressError('ENTER', 'keydown', 'window', 'cy.press(Cypress.Keyboard.Keys.ENTER)')],
     },
     {
       code: 'cy.document().trigger(\'keypress\', { key: \' \' })',
@@ -212,6 +228,11 @@ ruleTester.run('prefer-cypress-actions', rule, {
       // Not the end of its chain: reported, without a suggestion.
       code: 'cy.document().trigger(\'keydown\', { key: \'Escape\' }).should(\'exist\')',
       errors: [pressError('ESC', 'keydown', 'document')],
+    },
+    {
+      // The suggestion would drop the options passed to cy.window().
+      code: 'cy.window({ timeout: 20000 }).trigger(\'keydown\', { key: \'Escape\' })',
+      errors: [pressError('ESC', 'keydown', 'window')],
     },
     {
       // The suggestion would drop the comment.

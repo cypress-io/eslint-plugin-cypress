@@ -7,7 +7,7 @@
 <!-- end auto-generated rule header -->
 
 Where Cypress has an action for an event, use the action instead of building the event by hand with [`.trigger()`](https://on.cypress.io/trigger).
-Actions such as [`.click()`](https://on.cypress.io/click), [`.dblclick()`](https://on.cypress.io/dblclick), [`.rightclick()`](https://on.cypress.io/rightclick) and [`cy.press()`](https://on.cypress.io/press) fire the events a user's input does, in order, after [actionability](https://on.cypress.io/interacting-with-elements) checks.
+Actions such as [`.click()`](https://on.cypress.io/click), [`.dblclick()`](https://on.cypress.io/dblclick), [`.rightclick()`](https://on.cypress.io/rightclick) and [`cy.press()`](https://on.cypress.io/press) fire the events a user's input does, in order.
 `.trigger()` fires one event and skips the rest, so a test can pass even though a user couldn't do the same thing.
 
 ## Rule Details
@@ -22,20 +22,21 @@ The options object may only hold command options that the actions also accept: `
 | `.trigger('contextmenu')`                                              | `.rightclick()`                       |
 | `cy.document()` or `cy.window()` `.trigger('keydown', { key: 'Tab' })` | `cy.press(Cypress.Keyboard.Keys.TAB)` |
 
-`.click()`, `.dblclick()` and `.rightclick()` need a DOM element subject, so the click events aren't reported on `cy.document()`, `cy.window()`, `cy.wrap(document)` or `cy.wrap(window)`, or on a value read from them with `.its()`, `.invoke()` or `.then()`.
+`.click()`, `.dblclick()` and `.rightclick()` need a DOM element subject, so the click events are only reported when the subject is clearly an element: it comes from an element query such as `cy.get()`, `cy.contains()`, `.find()` or `.first()` (with any `.should()`, `.and()` or `.as()` in between), or from `cy.wrap()` of a jQuery-style `$name` variable.
+Other subjects, such as `cy.document()`, `cy.window()`, `cy.wrap(win)` or a value from `.its()` or `.then()`, may not be elements, so the rule leaves them alone.
 A position string, or `x` and `y` numbers, and the options object carry over to the suggested action.
 
 For `keydown`, `keyup` and `keypress` on `cy.document()` or `cy.window()`, the only event property allowed is `key`, set to a key that [`cy.press()`](https://on.cypress.io/press) supports: a `Cypress.Keyboard.Keys` value such as `'Escape'`, `'Tab'`, `'Enter'`, an arrow key, or `' '` for the space bar.
-Browsers fire `keypress` only for keys that type a character, so `keypress` is reported for `'Enter'` and `' '` only.
-The `cy.press()` suggestion keeps the `log` and `timeout` options. It's only offered when the trigger ends its chain and the chain has no comments, since the suggestion replaces the whole chain.
+`cy.press()` sends text, and so fires `keypress`, only for the space bar, so `keypress` is reported for `' '` only.
+The `cy.press()` suggestion keeps the `log` and `timeout` options. It's only offered when the trigger ends its chain, `cy.document()` or `cy.window()` has no arguments, and the chain has no comments, since the suggestion replaces the whole chain.
 
 `cy.press()` needs Cypress 15.1.0 or later for these keys, and 15.3.0 or later for `Escape`.
 Cypress 14.3.0 to 15.0.x supports `Tab` only.
 On an older version, turn this rule off or don't apply the `cy.press()` suggestions.
 
 This rule offers suggestions rather than an automatic fix, so a person should check that the test still does what it means to.
-An action adds actionability checks and fires more events than `.trigger()`.
-`cy.press()` sends a native keydown, keypress (for character keys) and keyup to the focused element, and the browser runs the key's default action, so `Tab`, for example, moves focus.
+An action fires more events than `.trigger()`.
+`cy.press()` sends a native keydown, keypress (for the space bar) and keyup to the focused element, and the browser runs the key's default action, so `Tab`, for example, moves focus.
 Handlers on the document or window still get the events as they bubble up, unless an element stops them on the way.
 
 Examples of **incorrect** code for this rule:
