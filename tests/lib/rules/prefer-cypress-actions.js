@@ -71,6 +71,18 @@ ruleTester.run('prefer-cypress-actions', rule, {
     { code: 'cy.get(\'input\').trigger(\'keydown\', { key: \'Escape\' })' },
     { code: 'cy.document().find(\'input\').trigger(\'keydown\', { key: \'Escape\' })' },
     { code: 'cy.wrap(document).trigger(\'keydown\', { key: \'Escape\' })' },
+    // Clicks on the document or window: the actions need an element subject.
+    { code: 'cy.document().trigger(\'click\')' },
+    { code: 'cy.window().trigger(\'dblclick\')' },
+    { code: 'cy.document().trigger(\'contextmenu\', { force: true })' },
+    // Positional arguments the actions don't accept.
+    { code: 'cy.get(\'a\').trigger(\'click\', \'topLeft\', 5)' },
+    { code: 'cy.get(\'a\').trigger(\'click\', 10)' },
+    { code: 'cy.get(\'a\').trigger(\'click\', \'top\', \'left\')' },
+    // keypress only fires for keys that produce a character.
+    { code: 'cy.document().trigger(\'keypress\', { key: \'Escape\' })' },
+    { code: 'cy.window().trigger(\'keypress\', { key: \'Tab\' })' },
+    { code: 'cy.document().trigger(\'keypress\', { key: \'ArrowUp\' })' },
     // No matching action.
     { code: 'cy.get(\'.thumb\').trigger(\'mousedown\', { button: 0 })' },
     { code: 'cy.get(\'.thumb\').trigger(\'mousedown\')' },
@@ -143,6 +155,10 @@ ruleTester.run('prefer-cypress-actions', rule, {
     {
       code: 'cy.window().trigger(\'keypress\', { key: \'Enter\' })',
       errors: [pressError('ENTER', 'keypress', 'window', 'cy.press(Cypress.Keyboard.Keys.ENTER)')],
+    },
+    {
+      code: 'cy.document().trigger(\'keypress\', { key: \' \' })',
+      errors: [pressError('SPACE', 'keypress', 'document', 'cy.press(Cypress.Keyboard.Keys.SPACE)')],
     },
     {
       code: 'cy.document().trigger(\'keydown\', { key: \' \' })',

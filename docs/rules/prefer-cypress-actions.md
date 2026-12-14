@@ -22,12 +22,17 @@ The options object may only hold command options that the actions also accept: `
 | `.trigger('contextmenu')`                                              | `.rightclick()`                       |
 | `cy.document()` or `cy.window()` `.trigger('keydown', { key: 'Tab' })` | `cy.press(Cypress.Keyboard.Keys.TAB)` |
 
-The position, `x` and `y` arguments and the options object carry over to the suggested action.
+The click events are reported on element subjects only, since `.click()`, `.dblclick()` and `.rightclick()` can't be chained off `cy.document()` or `cy.window()`.
+A position string, or `x` and `y` numbers, and the options object carry over to the suggested action.
 
 For `keydown`, `keyup` and `keypress` on `cy.document()` or `cy.window()`, the only event property allowed is `key`, set to a key that [`cy.press()`](https://on.cypress.io/press) supports: a `Cypress.Keyboard.Keys` value such as `'Escape'`, `'Tab'`, `'Enter'`, an arrow key, or `' '` for the space bar.
+Browsers fire `keypress` only for keys that type a character, so `keypress` is reported for `'Enter'` and `' '` only.
 The `cy.press()` suggestion keeps the `log` and `timeout` options and is only offered when the trigger ends its chain.
 
-This rule offers suggestions rather than an automatic fix: an action adds actionability checks and fires more events than `.trigger()`, so a person should check that the test still does what it means to.
+This rule offers suggestions rather than an automatic fix, so a person should check that the test still does what it means to.
+An action adds actionability checks and fires more events than `.trigger()`.
+`cy.press()` sends a native keydown, keypress (for character keys) and keyup to the focused element, and the browser runs the key's default action, so `Tab`, for example, moves focus.
+Handlers on the document or window still get the events as they bubble up, unless an element stops them on the way.
 
 Examples of **incorrect** code for this rule:
 
