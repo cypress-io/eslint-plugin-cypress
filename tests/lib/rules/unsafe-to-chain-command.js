@@ -15,12 +15,24 @@ const tests = {
     },
     { code: 'cy.focused().should("be.visible");' },
     { code: 'cy.submitBtn().click();' },
+    { code: 'cy.get("button").click().then(() => doWork());' },
+    { code: 'cy.get("input").type("text").then({ timeout: 1000 }, () => { doWork(); });' },
   ],
 
   invalid: [
     { code: 'cy.get("new-todo").type("todo A{enter}").should("have.class", "active");', errors },
     { code: 'cy.get("new-todo").type("todo A{enter}").type("todo B{enter}");', errors },
     { code: 'cy.get("new-todo").focus().should("have.class", "active");', errors },
+    { code: 'cy.get("button").click().then(($button) => check($button));', errors },
+    { code: 'cy.get("button").click().then({ timeout: 1000 }, (...args) => check(args[0]));', errors },
+    { code: 'cy.get("button").click().then(function () { check(arguments[0]); });', errors },
+    { code: 'cy.get("button").click().then(check);', errors },
+    { code: 'cy.get("button").click().then(options, () => doWork());', errors },
+    { code: 'cy.get("button").click().then(() => {}).should("be.visible");', errors },
+    { code: 'const chain = cy.get("button").click().then(() => {});', errors },
+    { code: 'function run() { return cy.get("button").click().then(() => {}); }', errors },
+    { code: 'cy.get("button").click().should(() => doWork());', errors },
+    { code: 'cy.get("button").click()[then](() => doWork());', errors },
     {
       code: 'cy.get("new-todo").customType("todo A{enter}").customClick();',
       options: [{ methods: ['customType', 'customClick'] }],
@@ -45,6 +57,7 @@ const typedTests = {
         }
         getTodo().type("todo A{enter}"); 
         getTodo().type("todo B{enter}");
+        getTodo().click().then(() => doWork());
       `,
     },
   ],

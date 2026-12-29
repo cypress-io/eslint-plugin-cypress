@@ -6,6 +6,23 @@
 
 <!-- end auto-generated rule header -->
 
+The rule allows a standalone chain ending in a [`.then()`](https://docs.cypress.io/api/commands/then)
+call with a parameterless arrow function, optionally preceded by an options object literal.
+
+```js
+cy.get('button')
+  .click()
+  .then(() => doWork())
+cy.get('input')
+  .type('text')
+  .then({ timeout: 1000 }, () => doWork())
+```
+
+The arrow cannot read the subject through its parameters or its own `arguments`.
+It can still use a previously captured element through a closure.
+The rule keeps reporting chains that continue after `.then()` or whose result is
+assigned or returned because Cypress can pass the original subject through.
+
 ### Options
 
 <!-- begin auto-generated rule options list -->
