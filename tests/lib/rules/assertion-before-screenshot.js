@@ -18,6 +18,7 @@ ruleTester.run('assertion-before-screenshot', rule, {
     { code: 'const a = () => { cy.get(".some-element").should("exist"); cy.screenshot(); }' },
     { code: 'cy.get(".some-element").should("exist").and("be.visible"); cy.screenshot();' },
     { code: 'cy.get(".some-element").contains("Text"); cy.screenshot();' },
+    { code: 'const a = () => cy.get(".some-element").should("exist").screenshot()' },
   ],
 
   invalid: [
@@ -30,5 +31,9 @@ ruleTester.run('assertion-before-screenshot', rule, {
     { code: 'cy.get(".some-element").click(); if(true) { cy.screenshot(); }', errors },
     { code: 'cy.get(".some-element"); function a() { cy.screenshot(); }', errors },
     { code: 'cy.get(".some-element"); const a = () => { cy.screenshot(); }', errors },
+    { code: 'cy.get(".some-element"); const a = () => cy.screenshot()', errors },
+    { code: 'cy.visit("somepage").then(() => cy.screenshot())', errors },
+    { code: 'cy.visit("somepage"); while (true) cy.screenshot()', errors },
+    { code: 'cy.visit("somepage"); for (const a of b) cy.screenshot(a)', errors },
   ],
 })
